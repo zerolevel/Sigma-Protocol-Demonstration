@@ -8,6 +8,12 @@ This project demonstrates three classic sigma-protocol constructions over a smal
 
 The implementation is intentionally minimal and educational. It uses a tiny subgroup of integers modulo a prime so the transcript values are easy to inspect by hand.
 
+The project is split into:
+
+- a reusable protocol library in `src/sigma_protocol.h` and `src/sigma_protocol.cpp`
+- a CLI demo in `src/main.cpp`
+- a unit test binary in `tests/test_sigma.cpp`
+
 ## What This Shows
 
 The demo builds a cyclic group API over integers modulo `p`, then uses it to show:
@@ -42,11 +48,37 @@ cmake -S . -B build
 cmake --build build
 ```
 
-This produces the executable:
+This produces:
 
 ```bash
 ./build/demo
+./build/test_sigma
 ```
+
+## Run Tests
+
+After building, run either the test binary directly:
+
+```bash
+./build/test_sigma
+```
+
+Or run the registered CTest suite:
+
+```bash
+ctest --test-dir build --output-on-failure
+```
+
+The unit tests cover:
+
+- modular arithmetic helpers and subgroup properties
+- key generation
+- valid interactive Schnorr transcripts
+- rejection of tampered Schnorr transcripts
+- valid Fiat-Shamir signatures
+- rejection of modified messages and modified signature fields
+- valid DLEQ proofs
+- rejection of tampered DLEQ statements and responses
 
 ## Commands
 
@@ -151,4 +183,5 @@ Verifier checks:
 
 - The code uses `std::hash` to derive Fiat-Shamir challenges. That is acceptable for a toy demo, but not for real cryptographic use.
 - The nonces are fixed in the CLI so the output is deterministic and easy to compare between runs.
+- The unit tests call the protocol library directly rather than parsing CLI output, which keeps the coverage focused on proof and verification logic.
 - If you want to upgrade this into a real cryptographic implementation, the natural next step is to replace the toy modular group with a proper prime-order group or elliptic-curve library and use a real hash function.
